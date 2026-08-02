@@ -23,6 +23,8 @@ import tiramisuImg from './assets/tiramesu.png'
 import sourdoughBreadImg from './assets/sourdough bread.png'
 import chocolateCookiesImg from './assets/chocolate cookies.png'
 import coffeeImg from './assets/coffee.png'
+import cinnamonRollImg from './assets/cinnamon roll.png'
+import brownieImg from './assets/brownie.png'
 
 // --- Products Database ---
 const products = ref([
@@ -30,7 +32,7 @@ const products = ref([
     id: 1,
     name: "Chocolate Croissant",
     category: "pastries",
-    categoryLabel: "Viennoiserie",
+    categoryLabel: "Pastries",
     price: 300,
     unit: "piece",
     image: chocolateCroissantImg,
@@ -106,7 +108,7 @@ const products = ref([
     id: 5,
     name: "Pain au Chocolat",
     category: "pastries",
-    categoryLabel: "Viennoiserie",
+    categoryLabel: "Pastries",
     price: 300,
     unit: "piece",
     image: croissantImg,
@@ -141,25 +143,6 @@ const products = ref([
     calories: "210 kcal / serving"
   },
   {
-    id: 7,
-    name: "Almond Frangipane Danish",
-    category: "pastries",
-    categoryLabel: "Viennoiserie",
-    price: 350,
-    unit: "piece",
-    image: croissantImg,
-    tag: "Popular",
-    tagType: "tag-primary",
-    dietTags: ["Almond Cream", "Toasted Flakes"],
-    rating: 4.7,
-    reviews: 165,
-    shortDesc: "Twice-baked butter croissant filled with rich almond frangipane cream and sliced almonds.",
-    fullDesc: "Soaked in light vanilla syrup, filled with almond cream, topped with sliced toasted almonds and dusted with powdered sugar.",
-    ingredients: "Croissant pastry, almond flour, butter, sugar, eggs, sliced almonds, powdered sugar.",
-    fermentation: "Fresh Baked Daily",
-    calories: "380 kcal"
-  },
-  {
     id: 8,
     name: "Parisian Dark Chocolate Eclair",
     category: "pastries",
@@ -177,6 +160,44 @@ const products = ref([
     ingredients: "Organic eggs, butter, milk, flour, 70% dark chocolate, cocoa butter, sugar.",
     fermentation: "Handcrafted Daily",
     calories: "270 kcal"
+  },
+  {
+    id: 11,
+    name: "Cinnamon Roll",
+    category: "pastries",
+    categoryLabel: "Fresh Baked",
+    price: 400,
+    unit: "piece",
+    image: cinnamonRollImg,
+    tag: "Customer Favorite",
+    tagType: "tag-primary",
+    dietTags: ["Ceylon Cinnamon", "Cream Cheese Glaze"],
+    rating: 4.9,
+    reviews: 350,
+    shortDesc: "Soft, fluffy cinnamon roll swirled with Ceylon cinnamon and cream cheese frosting.",
+    fullDesc: "Warm, pillowy dough swirled with aromatic Ceylon cinnamon and topped with a rich cream cheese glaze.",
+    ingredients: "Organic wheat flour, Ceylon cinnamon, butter, cream cheese, cane sugar, yeast.",
+    fermentation: "Fresh Baked Daily",
+    calories: "340 kcal"
+  },
+  {
+    id: 13,
+    name: "Fudgy Chocolate Brownie",
+    category: "pastries",
+    categoryLabel: "Fresh Baked",
+    price: 300,
+    unit: "piece",
+    image: brownieImg,
+    tag: "Popular",
+    tagType: "tag-success",
+    dietTags: ["Belgian Chocolate", "Rich Fudge"],
+    rating: 4.8,
+    reviews: 280,
+    shortDesc: "Rich, dense chocolate brownie with crackly top and fudgy center.",
+    fullDesc: "Baked with premium dark Belgian chocolate for a shiny crackled top and an intensely rich, fudgy center.",
+    ingredients: "Belgian dark chocolate, organic butter, eggs, unbleached flour, cocoa powder, sugar.",
+    fermentation: "Fresh Baked Daily",
+    calories: "350 kcal"
   },
   {
     id: 10,
@@ -226,7 +247,7 @@ const selectedCategory = ref('all')
 
 const categoryTitles = {
   all: 'Featured Today',
-  pastries: 'Pastries & Viennoiserie',
+  pastries: 'Pastries',
   breads: 'Artisanal Breads',
   cakes: 'Cakes & Patisserie',
   coffee: 'Specialty Beverages & Coffee'
@@ -274,9 +295,6 @@ const filteredProducts = computed(() => {
 })
 
 const displayedProducts = computed(() => {
-  if (selectedCategory.value === 'all') {
-    return filteredProducts.value.slice(0, 4)
-  }
   return filteredProducts.value
 })
 
