@@ -13,7 +13,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['open-cart', 'open-search', 'select-category', 'open-custom-cake'])
+const emit = defineEmits(['open-cart', 'open-search', 'select-category'])
 
 const isMobileMenuOpen = ref(false)
 const activeNav = ref('home')
@@ -104,11 +104,6 @@ function handleNavClick(id) {
             {{ item.label }}
           </button>
         </nav>
-        <div class="mobile-menu-footer">
-          <button class="btn btn-primary btn-full" @click="emit('open-custom-cake'); isMobileMenuOpen = false">
-            Order Custom Cake
-          </button>
-        </div>
       </div>
     </div>
   </header>
@@ -365,7 +360,7 @@ function handleNavClick(id) {
 }
 
 @media (max-width: 992px) {
-  .desktop-nav, .custom-cake-btn {
+  .desktop-nav {
     display: none;
   }
   .mobile-toggle {

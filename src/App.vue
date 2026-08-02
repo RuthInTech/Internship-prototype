@@ -279,17 +279,6 @@ const quickViewProduct = ref(null)
 const quickViewQuantity = ref(1)
 const quickViewNotes = ref('')
 
-const isCustomCakeOpen = ref(false)
-const cakeForm = ref({
-  flavor: 'Vanilla Berry',
-  size: '6-inch (Serves 6-8)',
-  frosting: 'Whipped Cream Cheese',
-  inscription: '',
-  date: '2026-08-03',
-  pickupTime: '10:00 AM'
-})
-const isCakeSubmitted = ref(false)
-
 const isCheckoutSubmitted = ref(false)
 const checkoutDetails = ref(null)
 
@@ -440,13 +429,6 @@ function handleCheckout() {
   isCartOpen.value = false
 }
 
-function handleCustomCakeSubmit() {
-  isCakeSubmitted.value = true
-  setTimeout(() => {
-    isCakeSubmitted.value = false
-    isCustomCakeOpen.value = false
-  }, 4000)
-}
 </script>
 
 <template>
@@ -464,7 +446,6 @@ function handleCustomCakeSubmit() {
           selectedCategory = cat
         }
       }"
-      @open-custom-cake="isCustomCakeOpen = true"
     />
 
     <template v-if="currentView === 'home'">
@@ -474,7 +455,6 @@ function handleCustomCakeSubmit() {
           currentView = 'shop'
           window.scrollTo({ top: 0, behavior: 'smooth' })
         }"
-        @open-custom-cake="isCustomCakeOpen = true"
       />
 
       <!-- Menu & Products Section -->
@@ -646,77 +626,6 @@ function handleCustomCakeSubmit() {
             <span>Total</span>
             <strong class="total-amount">{{ cartTotal }} Birr</strong>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- CUSTOM CAKE MODAL -->
-    <div v-if="isCustomCakeOpen" class="modal-overlay" @click="isCustomCakeOpen = false">
-      <div class="modal-content cake-modal" @click.stop>
-        <button class="modal-close" @click="isCustomCakeOpen = false">&times;</button>
-        <div class="cake-modal-header">
-          <span class="badge badge-primary">🎂 Bespoke Atelier</span>
-          <h2>Customize Your Celebration Cake</h2>
-          <p>Hand-decorated by our master pastry chef for birthdays, weddings, and special events.</p>
-        </div>
-
-        <div v-if="!isCakeSubmitted" class="cake-form">
-          <div class="form-group">
-            <label>1. Select Flavor Profile:</label>
-            <select v-model="cakeForm.flavor" class="form-control">
-              <option>Vanilla Berry Chantilly</option>
-              <option>Valrhona Dark Chocolate Fudge</option>
-              <option>Salted Caramel Praline</option>
-              <option>Red Velvet & Cream Cheese</option>
-              <option>Matcha Green Tea & Yuzu</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>2. Select Cake Size:</label>
-            <select v-model="cakeForm.size" class="form-control">
-              <option>6-inch (Serves 6-8) • 480 Birr</option>
-              <option>8-inch (Serves 10-12) • 680 Birr</option>
-              <option>10-inch (Serves 16-20) • 950 Birr</option>
-              <option>2-Tier Celebration (Serves 30+) • 1600 Birr</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>3. Custom Cake Inscription:</label>
-            <input 
-              v-model="cakeForm.inscription" 
-              type="text" 
-              placeholder="e.g. 'Happy 30th Birthday Emma! 🎉'" 
-              class="form-control"
-            />
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>Pickup Date:</label>
-              <input v-model="cakeForm.date" type="date" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Pickup Time:</label>
-              <select v-model="cakeForm.pickupTime" class="form-control">
-                <option>9:00 AM</option>
-                <option>11:30 AM</option>
-                <option>2:00 PM</option>
-                <option>5:00 PM</option>
-              </select>
-            </div>
-          </div>
-
-          <button class="btn btn-primary btn-full" @click="handleCustomCakeSubmit">
-            Submit Custom Order Request
-          </button>
-        </div>
-
-        <div v-else class="cake-success-state">
-          <div class="success-icon">🎉</div>
-          <h3>Custom Cake Inquiry Received!</h3>
-          <p>Our Head Pastry Chef Pierre will contact you within 2 hours to confirm your custom order details for <strong>{{ cakeForm.date }}</strong>.</p>
         </div>
       </div>
     </div>
@@ -1116,59 +1025,6 @@ function handleCustomCakeSubmit() {
   width: 100%;
   margin-top: 16px;
   padding: 14px;
-}
-
-/* Custom Cake Modal */
-.cake-modal {
-  padding: 36px;
-  max-width: 540px;
-}
-
-.cake-modal-header {
-  text-align: center;
-  margin-bottom: 24px;
-}
-
-.cake-modal-header h2 {
-  font-size: 26px;
-  margin: 10px 0 6px 0;
-}
-
-.form-group {
-  margin-bottom: 18px;
-}
-
-.form-group label {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--secondary);
-  display: block;
-  margin-bottom: 6px;
-}
-
-.form-control {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  font-family: var(--font-sans);
-  font-size: 14px;
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.cake-success-state {
-  text-align: center;
-  padding: 30px 0;
-}
-
-.success-icon {
-  font-size: 48px;
-  margin-bottom: 12px;
 }
 
 /* Checkout Modal */

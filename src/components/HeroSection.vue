@@ -1,7 +1,7 @@
 <script setup>
 import heroImg from '../assets/image.png'
 
-const emit = defineEmits(['explore-menu', 'open-custom-cake'])
+const emit = defineEmits(['explore-menu'])
 </script>
 
 <template>
