@@ -12,8 +12,26 @@ const emit = defineEmits(['add-to-cart', 'quick-view'])
 
 const isAdding = ref(false)
 
+function isTiramisu() {
+  if (!props.product) return false
+  const name = (props.product.name || '').toLowerCase()
+  return name.includes('tiramisu') || props.product.id === 2 || props.product.id === '2' || props.product.id === 'tiramisu-shop'
+}
+
+function handleCardClick() {
+  if (isTiramisu()) {
+    emit('add-to-cart', props.product)
+  } else {
+    emit('quick-view', props.product)
+  }
+}
+
 function handleAddCart(e) {
   e.stopPropagation()
+  if (isTiramisu()) {
+    emit('add-to-cart', props.product)
+    return
+  }
   isAdding.value = true
   emit('add-to-cart', props.product)
   setTimeout(() => {
@@ -23,7 +41,7 @@ function handleAddCart(e) {
 </script>
 
 <template>
-  <div class="product-card" @click="emit('quick-view', product)">
+  <div class="product-card" @click="handleCardClick">
     <!-- Image Header -->
     <div class="card-image-box">
       <img :src="product.image" :alt="product.name" class="card-img" />
@@ -75,7 +93,6 @@ function handleAddCart(e) {
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  cursor: pointer;
   transition: all var(--transition-normal);
   padding: 12px;
 }

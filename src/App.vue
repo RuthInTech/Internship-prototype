@@ -1,8 +1,8 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import AppHeader from './components/AppHeader.vue'
 import HeroSection from './components/HeroSection.vue'
-import FeatureStrip from '././components/FeatureStrip.vue'
+import FeatureStrip from './components/FeatureStrip.vue'
 import CategorySection from './components/CategorySection.vue'
 import ProductCard from './components/ProductCard.vue'
 import AppFooter from './components/AppFooter.vue'
@@ -14,7 +14,6 @@ import cartMiddleImg from './assets/cart middle.png'
 import cartBottomImg from './assets/cart bottom.png'
 
 // Import Image Assets
-import heroImg from './assets/bakery_hero.jpg'
 import sourdoughImg from './assets/sourdough_bread.jpg'
 import croissantImg from './assets/french_croissant.jpg'
 import fruitTartImg from './assets/fruit_tart.jpg'
@@ -49,7 +48,7 @@ const products = ref([
   {
     id: 2,
     name: "Tiramisu",
-    category: "patisserie",
+    category: "cakes",
     categoryLabel: "Fine Patisserie",
     price: 600,
     unit: "piece",
@@ -163,7 +162,7 @@ const products = ref([
   {
     id: 8,
     name: "Parisian Dark Chocolate Eclair",
-    category: "patisserie",
+    category: "pastries",
     categoryLabel: "Fine Patisserie",
     price: 380,
     unit: "piece",
@@ -178,25 +177,6 @@ const products = ref([
     ingredients: "Organic eggs, butter, milk, flour, 70% dark chocolate, cocoa butter, sugar.",
     fermentation: "Handcrafted Daily",
     calories: "270 kcal"
-  },
-  {
-    id: 9,
-    name: "Classic Honey Mille-Feuille",
-    category: "patisserie",
-    categoryLabel: "Fine Patisserie",
-    price: 420,
-    unit: "piece",
-    image: fruitTartImg,
-    tag: "Masterpiece",
-    tagType: "tag-success",
-    dietTags: ["Lavender Honey", "Crisp Puff Pastry"],
-    rating: 4.9,
-    reviews: 190,
-    shortDesc: "Three crisp caramelized puff pastry layers with bourbon vanilla diplomat cream.",
-    fullDesc: "Crispy caramelized inverted puff pastry layered with silky diplomat cream lightly sweetened with organic lavender honey.",
-    ingredients: "Puff pastry, vanilla bean, organic honey, heavy cream, egg yolk, butter.",
-    fermentation: "Fresh Baked Daily",
-    calories: "320 kcal"
   },
   {
     id: 10,
@@ -241,13 +221,23 @@ const products = ref([
 // --- View State ---
 const currentView = ref('home')
 
-// --- State Management ---
+// --- Category Filter State ---
 const selectedCategory = ref('all')
-const searchQuery = ref('')
-const selectedDiet = ref('all')
-const sortBy = ref('popular')
 
-const birrCart = ref([
+const categoryTitles = {
+  all: 'Featured Today',
+  pastries: 'Pastries & Viennoiserie',
+  breads: 'Artisanal Breads',
+  cakes: 'Cakes & Patisserie',
+  coffee: 'Specialty Beverages & Coffee'
+}
+
+const currentCategoryTitle = computed(() => {
+  return categoryTitles[selectedCategory.value] || 'Our Bakery Selection'
+})
+
+// --- Cart State ---
+const cart = ref([
   {
     id: 'cart-croissant',
     name: 'Chocolate Croissant',
@@ -271,79 +261,80 @@ const birrCart = ref([
   }
 ])
 
-const cart = birrCart
-
 const isCartOpen = ref(false)
-
-const quickViewProduct = ref(null)
-const quickViewQuantity = ref(1)
-const quickViewNotes = ref('')
 
 const isCheckoutSubmitted = ref(false)
 const checkoutDetails = ref(null)
 
-// --- Filtered & Sorted Products ---
+// --- Filtered & Displayed Products ---
 const filteredProducts = computed(() => {
   return products.value.filter(p => {
-    // Category filter
-    const matchesCat = selectedCategory.value === 'all' || p.category === selectedCategory.value
-    
-    // Search query filter
-    const query = searchQuery.value.toLowerCase().trim()
-    const matchesSearch = !query || 
-      p.name.toLowerCase().includes(query) || 
-      p.shortDesc.toLowerCase().includes(query) ||
-      p.categoryLabel.toLowerCase().includes(query)
-    
-    // Diet tag filter
-    let matchesDiet = true
-    if (selectedDiet.value === 'vegan') {
-      matchesDiet = p.dietTags.some(t => t.includes('Vegan'))
-    } else if (selectedDiet.value === 'sourdough') {
-      matchesDiet = p.dietTags.some(t => t.includes('Sourdough'))
-    } else if (selectedDiet.value === 'nut-free') {
-      matchesDiet = p.dietTags.some(t => t.includes('Nut-Free'))
-    } else if (selectedDiet.value === 'signature') {
-      matchesDiet = p.tag === 'Chef Signature' || p.tag === 'Masterpiece'
-    }
-
-    return matchesCat && matchesSearch && matchesDiet
-  }).sort((a, b) => {
-    if (sortBy.value === 'price-low') return a.price - b.price
-    if (sortBy.value === 'price-high') return b.price - a.price
-    if (sortBy.value === 'rating') return b.rating - a.rating
-    return b.reviews - a.reviews // popular
+    return selectedCategory.value === 'all' || p.category === selectedCategory.value
   })
 })
 
-// --- Cart Actions ---
+const displayedProducts = computed(() => {
+  if (selectedCategory.value === 'all') {
+    return filteredProducts.value.slice(0, 4)
+  }
+  return filteredProducts.value
+})
+
+// --- Cart Computations ---
 const cartCount = computed(() => {
   return cart.value.reduce((acc, item) => acc + item.quantity, 0)
 })
 
-const currentSubtotal = computed(() => {
+const cartSubtotal = computed(() => {
   return cart.value.reduce((acc, item) => acc + (item.price * item.quantity), 0)
 })
 
-const currentDeliveryFee = computed(() => 100)
+const deliveryFee = computed(() => 100)
 
-const currentTotal = computed(() => {
-  return currentSubtotal.value + currentDeliveryFee.value
+const cartTotal = computed(() => {
+  return cartSubtotal.value + deliveryFee.value
 })
 
-// Compatibility properties for home layout
-const cartSubtotal = currentSubtotal
-const deliveryFee = currentDeliveryFee
-const cartTotal = currentTotal
-const cartTax = computed(() => 0)
-const appliedDelivery = computed(() => currentDeliveryFee.value)
+// --- Tiramisu Navigation Helper ---
+function isTiramisuProduct(product) {
+  if (!product) return false
+  const name = (product.name || '').toLowerCase()
+  return name.includes('tiramisu') || product.id === 2 || product.id === '2' || product.id === 'tiramisu-shop' || product.id === 'cart-tiramisu'
+}
 
+function goToShopView() {
+  currentView.value = 'shop'
+  quickViewProduct.value = null
+  isCartOpen.value = false
+  nextTick(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  })
+}
+
+// --- Cart Actions ---
 function addToCart(product, qty = 1, notes = '') {
-  if (product.name.toLowerCase().includes('tiramisu') || product.id === 2 || product.id === 'tiramisu-shop') {
-    currentView.value = 'shop'
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (product.isShopProduct) {
+    const existing = cart.value.find(item => item.id === product.id)
+    if (existing) {
+      existing.quantity += qty
+    } else {
+      cart.value.push({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        quantity: qty,
+        image: product.image,
+        notes: notes
+      })
+    }
     return
   }
+
+  if (isTiramisuProduct(product)) {
+    goToShopView()
+    return
+  }
+
   const existing = cart.value.find(item => item.id === product.id)
   if (existing) {
     existing.quantity += qty
@@ -359,6 +350,7 @@ function addToCart(product, qty = 1, notes = '') {
 
 function updateCartQty(index, delta) {
   const item = cart.value[index]
+  if (!item) return
   item.quantity += delta
   if (item.quantity <= 0) {
     cart.value.splice(index, 1)
@@ -369,58 +361,13 @@ function removeCartItem(index) {
   cart.value.splice(index, 1)
 }
 
-// Shop Cart Specific Emits
-function addToShopCart(product, qty) {
-  const existing = birrCart.value.find(item => item.id === product.id)
-  if (existing) {
-    existing.quantity += qty
-  } else {
-    birrCart.value.push({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: qty,
-      image: product.image
-    })
-  }
-}
-
-function updateShopCartQty(index, delta) {
-  const item = birrCart.value[index]
-  item.quantity += delta
-  if (item.quantity <= 0) {
-    birrCart.value.splice(index, 1)
-  }
-}
-
-function removeShopCartItem(index) {
-  birrCart.value.splice(index, 1)
-}
-
-function openQuickView(product) {
-  if (product.name.toLowerCase().includes('tiramisu') || product.id === 2 || product.id === 'tiramisu-shop') {
-    currentView.value = 'shop'
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    return
-  }
-  quickViewProduct.value = product
-  quickViewQuantity.value = 1
-  quickViewNotes.value = ''
-}
-
-function handleQuickViewAddToCart() {
-  if (quickViewProduct.value) {
-    addToCart(quickViewProduct.value, quickViewQuantity.value, quickViewNotes.value)
-    quickViewProduct.value = null
-    isCartOpen.value = true
-  }
-}
-
 function handleCheckout() {
   if (cart.value.length === 0) return
   checkoutDetails.value = {
     orderId: 'LE-' + Math.floor(100000 + Math.random() * 900000),
     items: [...cart.value],
+    subtotal: cartSubtotal.value,
+    deliveryFee: deliveryFee.value,
     total: cartTotal.value,
     date: new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
   }
@@ -428,7 +375,6 @@ function handleCheckout() {
   cart.value = []
   isCartOpen.value = false
 }
-
 </script>
 
 <template>
@@ -437,10 +383,11 @@ function handleCheckout() {
     <AppHeader 
       :cart-count="cartCount"
       :cart-total="cartTotal"
+      :active-view="currentView"
       @open-cart="isCartOpen = true"
       @select-category="cat => {
         if (cat === 'shop') {
-          currentView = 'shop'
+          goToShopView()
         } else {
           currentView = 'home'
           selectedCategory = cat
@@ -464,20 +411,33 @@ function handleCheckout() {
         />
 
         <div class="container products-container">
-          <!-- Results count indicator -->
+          <!-- Dynamic Results Header -->
           <div class="results-meta">
-            <h2 class="section-title">Featured Today</h2>
-            <a href="#" class="view-all-link" @click.prevent="() => { currentView = 'shop'; window.scrollTo({ top: 0, behavior: 'smooth' }) }">View All &rarr;</a>
+            <div class="title-with-badge">
+              <h2 class="section-title">{{ currentCategoryTitle }}</h2>
+              <span v-if="selectedCategory !== 'all'" class="category-count-badge">
+                {{ displayedProducts.length }} {{ displayedProducts.length === 1 ? 'item' : 'items' }}
+              </span>
+            </div>
+            
+            <div class="header-actions-right">
+              <a 
+                href="#" 
+                class="view-all-link" 
+                @click.prevent="goToShopView"
+              >
+                View All in Shop &rarr;
+              </a>
+            </div>
           </div>
 
           <!-- Products Grid -->
-          <div v-if="filteredProducts.length > 0" class="products-grid">
+          <div class="products-grid">
             <ProductCard 
-              v-for="product in filteredProducts.slice(0, 4)" 
+              v-for="product in displayedProducts" 
               :key="product.id"
               :product="product"
               @add-to-cart="p => addToCart(p, 1)"
-              @quick-view="openQuickView"
             />
           </div>
         </div>
@@ -490,14 +450,14 @@ function handleCheckout() {
     <template v-else-if="currentView === 'shop'">
       <!-- Shop View Page -->
       <ShopView 
-        :cart="birrCart"
+        :cart="cart"
         :cart-count="cartCount"
-        :cart-subtotal="currentSubtotal"
-        :delivery-fee="currentDeliveryFee"
-        :cart-total="currentTotal"
-        @add-to-cart="addToShopCart"
-        @update-cart-qty="updateShopCartQty"
-        @remove-cart-item="removeShopCartItem"
+        :cart-subtotal="cartSubtotal"
+        :delivery-fee="deliveryFee"
+        :cart-total="cartTotal"
+        @add-to-cart="addToCart"
+        @update-cart-qty="updateCartQty"
+        @remove-cart-item="removeCartItem"
         @checkout="handleCheckout"
         @go-home="currentView = 'home'"
       />
@@ -505,71 +465,6 @@ function handleCheckout() {
 
     <!-- Footer -->
     <AppFooter />
-
-    <!-- QUICK VIEW MODAL -->
-    <div v-if="quickViewProduct" class="modal-overlay" @click="quickViewProduct = null">
-      <div class="modal-content quick-view-modal" @click.stop>
-        <button class="modal-close" @click="quickViewProduct = null">&times;</button>
-        <div class="quick-view-grid">
-          <div class="quick-view-img-box">
-            <img :src="quickViewProduct.image" :alt="quickViewProduct.name" />
-            <span v-if="quickViewProduct.tag" class="product-badge tag-primary">{{ quickViewProduct.tag }}</span>
-          </div>
-
-          <div class="quick-view-details">
-            <span class="category-label">{{ quickViewProduct.categoryLabel }}</span>
-            <h2>{{ quickViewProduct.name }}</h2>
-
-            <div class="modal-rating">
-              <span class="star">★</span>
-              <strong>{{ quickViewProduct.rating }}</strong>
-              <span>({{ quickViewProduct.reviews }} customer reviews)</span>
-            </div>
-
-            <p class="modal-desc">{{ quickViewProduct.fullDesc }}</p>
-
-            <div class="modal-info-pills">
-              <div class="info-pill">
-                <strong>Fermentation</strong>
-                <span>{{ quickViewProduct.fermentation }}</span>
-              </div>
-              <div class="info-pill">
-                <strong>Nutrition</strong>
-                <span>{{ quickViewProduct.calories }}</span>
-              </div>
-            </div>
-
-            <div class="modal-ingredients">
-              <strong>Ingredients:</strong>
-              <p>{{ quickViewProduct.ingredients }}</p>
-            </div>
-
-            <div class="modal-notes-field">
-              <label>Special Instructions (Optional):</label>
-              <input 
-                v-model="quickViewNotes" 
-                type="text" 
-                placeholder="e.g. Extra sliced, warm up, candle..." 
-                class="notes-input"
-              />
-            </div>
-
-            <!-- Quantity & Add to Cart Action -->
-            <div class="modal-action-bar">
-              <div class="qty-selector">
-                <button @click="quickViewQuantity = Math.max(1, quickViewQuantity - 1)">-</button>
-                <span>{{ quickViewQuantity }}</span>
-                <button @click="quickViewQuantity++">+</button>
-              </div>
-
-              <button class="btn btn-primary btn-modal-cart" @click="handleQuickViewAddToCart">
-                Add to Basket • {{ (quickViewProduct.price * quickViewQuantity) }} Birr
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
 
     <!-- CART DRAWER MODAL -->
     <div v-if="isCartOpen" class="cart-drawer-overlay" @click="isCartOpen = false">
@@ -620,13 +515,41 @@ function handleCheckout() {
           </div>
           <div class="summary-line">
             <span>Delivery Fee</span>
-            <span>{{ appliedDelivery }} Birr</span>
+            <span>{{ deliveryFee }} Birr</span>
           </div>
           <div class="summary-line total-line">
             <span>Total</span>
             <strong class="total-amount">{{ cartTotal }} Birr</strong>
           </div>
+          <button class="btn btn-primary btn-checkout" @click="handleCheckout">
+            Proceed to Checkout • {{ cartTotal }} Birr
+          </button>
         </div>
+      </div>
+    </div>
+
+    <!-- CHECKOUT SUCCESS MODAL -->
+    <div v-if="isCheckoutSubmitted" class="modal-overlay" @click="isCheckoutSubmitted = false">
+      <div class="modal-content checkout-modal" @click.stop>
+        <button class="modal-close" @click="isCheckoutSubmitted = false">&times;</button>
+        <div class="success-badge">Order Confirmed! 🎉</div>
+        <h2>Thank You!</h2>
+        <p class="order-ref">Order Reference: <strong>#{{ checkoutDetails?.orderId }}</strong></p>
+
+        <div v-if="checkoutDetails" class="order-summary-box">
+          <h4>Order Summary</h4>
+          <div v-for="item in checkoutDetails.items" :key="item.id" class="receipt-item">
+            <span>{{ item.name }} &times; {{ item.quantity }}</span>
+            <span>{{ item.price * item.quantity }} Birr</span>
+          </div>
+          <div class="receipt-total">
+            <span>Total Paid</span>
+            <span>{{ checkoutDetails.total }} Birr</span>
+          </div>
+        </div>
+
+        <p class="pickup-info">📍 Your order is being prepared fresh. Estimated pickup/delivery in 30 mins!</p>
+        <button class="btn btn-primary" @click="isCheckoutSubmitted = false">Continue Shopping</button>
       </div>
     </div>
 
@@ -653,11 +576,49 @@ function handleCheckout() {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.title-with-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.category-count-badge {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--primary-border);
+}
+
+.header-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-text-reset {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color var(--transition-fast);
+}
+
+.btn-text-reset:hover {
+  color: var(--primary);
 }
 
 .section-title {
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 600;
   color: var(--text-main);
   font-family: var(--font-sans);
 }
@@ -733,134 +694,6 @@ function handleCheckout() {
   font-size: 28px;
   color: var(--text-muted);
   z-index: 10;
-}
-
-/* Quick View Grid */
-.quick-view-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.quick-view-img-box {
-  position: relative;
-  height: 100%;
-  min-height: 380px;
-}
-
-.quick-view-img-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.quick-view-details {
-  padding: 36px;
-  display: flex;
-  flex-direction: column;
-}
-
-.quick-view-details h2 {
-  font-size: 28px;
-  margin: 6px 0 12px 0;
-}
-
-.modal-rating {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  margin-bottom: 16px;
-}
-
-.modal-desc {
-  color: var(--text-muted);
-  font-size: 14px;
-  line-height: 1.5;
-  margin-bottom: 20px;
-}
-
-.modal-info-pills {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.info-pill {
-  background: var(--bg-subtle);
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  font-size: 12px;
-}
-
-.info-pill strong {
-  color: var(--secondary);
-}
-
-.modal-ingredients {
-  margin-bottom: 20px;
-  font-size: 13px;
-
-}
-
-.modal-ingredients p {
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.modal-notes-field {
-  margin-bottom: 24px;
-}
-
-.modal-notes-field label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  display: block;
-  margin-bottom: 4px;
-}
-
-.notes-input {
-  width: 100%;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-  font-family: var(--font-sans);
-  font-size: 13px;
-}
-
-.modal-action-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: auto;
-}
-
-.qty-selector {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--bg-subtle);
-  border-radius: var(--radius-md);
-  padding: 6px 12px;
-}
-
-.qty-selector button {
-  font-weight: 700;
-  font-size: 18px;
-  color: var(--secondary);
-}
-
-.qty-selector span {
-  font-weight: 700;
-  font-size: 16px;
-  min-width: 20px;
-  text-align: center;
-}
-
-.btn-modal-cart {
-  flex: 1;
 }
 
 /* Cart Drawer */
@@ -1093,13 +926,6 @@ function handleCheckout() {
 @media (max-width: 992px) {
   .products-grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .quick-view-grid {
-    grid-template-columns: 1fr;
-  }
-  .quick-view-img-box {
-    height: 240px;
-    min-height: auto;
   }
 }
 

@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import logoImg from '../assets/logo.png'
 
 const props = defineProps({
@@ -10,13 +10,21 @@ const props = defineProps({
   cartTotal: {
     type: Number,
     default: 0
+  },
+  activeView: {
+    type: String,
+    default: 'home'
   }
 })
 
 const emit = defineEmits(['open-cart', 'open-search', 'select-category'])
 
 const isMobileMenuOpen = ref(false)
-const activeNav = ref('home')
+const activeNav = ref(props.activeView)
+
+watch(() => props.activeView, (newVal) => {
+  if (newVal) activeNav.value = newVal
+})
 
 const navItems = [
   { id: 'home', label: 'Home' },
@@ -26,12 +34,17 @@ const navItems = [
 ]
 
 function handleNavClick(id) {
+  if (id === 'about' || id === 'contact') {
+    return
+  }
   activeNav.value = id
   emit('select-category', id)
   isMobileMenuOpen.value = false
-  const section = document.getElementById('menu-section')
-  if (section) {
-    section.scrollIntoView({ behavior: 'smooth' })
+  if (id !== 'shop') {
+    const section = document.getElementById('menu-section')
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 }
 </script>

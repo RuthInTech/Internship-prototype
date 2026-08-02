@@ -5,11 +5,13 @@ import cakeImg from '../assets/cake.png'
 import coffeeImg from '../assets/coffee.png'
 
 const props = defineProps({
-  selectedCategory: String,
-  searchQuery: String,
-  selectedDiet: String,
-  sortBy: String
+  selectedCategory: {
+    type: String,
+    default: 'all'
+  }
 })
+
+const emit = defineEmits(['update:selectedCategory'])
 
 const categories = [
   { id: 'pastries', name: 'Pastries', img: pastriesImg },
@@ -18,12 +20,13 @@ const categories = [
   { id: 'coffee', name: 'Beverages', img: coffeeImg }
 ]
 
-const emit = defineEmits([
-  'update:selectedCategory',
-  'update:searchQuery',
-  'update:selectedDiet',
-  'update:sortBy'
-])
+function handleCategoryClick(catId) {
+  if (props.selectedCategory === catId) {
+    emit('update:selectedCategory', 'all')
+  } else {
+    emit('update:selectedCategory', catId)
+  }
+}
 </script>
 
 <template>
@@ -31,6 +34,13 @@ const emit = defineEmits([
     <div class="container">
       <div class="category-header">
         <h2>Shop by category</h2>
+        <button 
+          v-if="selectedCategory && selectedCategory !== 'all'" 
+          class="clear-category-btn"
+          @click="emit('update:selectedCategory', 'all')"
+        >
+          Reset Filter &times;
+        </button>
       </div>
 
       <div class="category-cards">
@@ -39,7 +49,7 @@ const emit = defineEmits([
           :key="cat.id"
           class="category-card"
           :class="{ active: selectedCategory === cat.id }"
-          @click="emit('update:selectedCategory', cat.id)"
+          @click="handleCategoryClick(cat.id)"
         >
           <img :src="cat.img" :alt="cat.name" class="cat-img" />
           <span class="cat-name">{{ cat.name }}</span>
@@ -54,12 +64,36 @@ const emit = defineEmits([
   padding: 40px 0 20px 0;
 }
 
+.category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
 .category-header h2 {
   font-size: 18px;
   font-weight: 500;
   color: var(--text-main);
-  margin-bottom: 24px;
+  margin-bottom: 0;
   font-family: var(--font-sans);
+}
+
+.clear-category-btn {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.clear-category-btn:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary-border);
 }
 
 .category-cards {
@@ -91,12 +125,18 @@ const emit = defineEmits([
   font-weight: 600;
 }
 
+.category-card.active .cat-img {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .cat-img {
   width: 110px;
   height: 110px;
   object-fit: cover;
   border-radius: 15px;
   margin-bottom: 8px;
+  transition: outline var(--transition-fast);
 }
 
 .cat-name {
