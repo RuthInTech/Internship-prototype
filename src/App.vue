@@ -474,7 +474,7 @@ function handleCheckout() {
         :delivery-fee="deliveryFee"
         :cart-total="cartTotal"
         @add-to-cart="addToCart"
-        @update-cart-qty="updateCartQty"
+        @update-cart-qty="(idx, delta) => updateCartQty(idx, delta)"
         @remove-cart-item="removeCartItem"
         @checkout="handleCheckout"
         @go-home="currentView = 'home'"
@@ -515,9 +515,9 @@ function handleCheckout() {
               <p v-if="item.notes" class="item-notes">Note: "{{ item.notes }}"</p>
               <div class="cart-item-bottom">
                 <div class="qty-selector small">
-                  <button @click="updateCartQty(index, -1)">-</button>
+                  <button type="button" @click.stop="updateCartQty(index, -1)">-</button>
                   <span>{{ item.quantity }}</span>
-                  <button @click="updateCartQty(index, 1)">+</button>
+                  <button type="button" @click.stop="updateCartQty(index, 1)">+</button>
                 </div>
                 <span class="cart-item-price">{{ item.price * item.quantity }} Birr</span>
               </div>
@@ -836,6 +836,48 @@ function handleCheckout() {
 .cart-item-price {
   font-weight: 700;
   font-size: 15px;
+  color: var(--secondary);
+}
+
+.qty-selector {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  gap: 8px;
+}
+
+.qty-selector button {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  padding: 0;
+  line-height: 1;
+}
+
+.qty-selector button:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.qty-selector span {
+  font-weight: 700;
+  font-size: 14px;
+  min-width: 18px;
+  text-align: center;
   color: var(--secondary);
 }
 

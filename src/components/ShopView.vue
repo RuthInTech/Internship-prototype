@@ -253,9 +253,9 @@ const recommendations = [
                   <div class="cart-panel-item-bottom">
                     <span class="cart-panel-price">{{ item.price * item.quantity }} Birr</span>
                     <div class="cart-panel-qty">
-                      <button class="qty-small-btn" @click="emit('update-cart-qty', index, -1)">-</button>
+                      <button class="qty-small-btn" type="button" @click.stop="emit('update-cart-qty', index, -1)">-</button>
                       <span class="qty-small-val">{{ item.quantity }}</span>
-                      <button class="qty-small-btn" @click="emit('update-cart-qty', index, 1)">+</button>
+                      <button class="qty-small-btn" type="button" @click.stop="emit('update-cart-qty', index, 1)">+</button>
                     </div>
                   </div>
                 </div>
